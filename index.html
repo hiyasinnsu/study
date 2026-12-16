@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26548a">
+<title>C1251 月例テスト対策クイズ（L7・L8＋復習 L5・L6）</title>
+<style>
+  :root { --ok:#1a7f37; --ng:#c62828; --bg:#f6f7f9; --card:#fff; --line:#d9dee5; --accent:#26548a; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:12px 12px 40px; font-family: "Yu Gothic UI","Meiryo","Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:#222; line-height:1.6; -webkit-text-size-adjust:100%; }
+  .wrap { max-width: 900px; margin:0 auto; }
+  h1 { font-size: 1.2rem; margin: 0 0 4px; color: var(--accent); }
+  .sub { font-size: .82rem; color:#555; margin: 0 0 10px; }
+  #tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .tab { border:1px solid var(--line); background:#fff; padding:8px 12px; border-radius:999px; cursor:pointer; font-size:.9rem; min-height:40px; }
+  .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  #score { font-size:.9rem; margin: 6px 0 10px; color:#333; }
+  #score b { color: var(--accent); }
+
+  /* ── 結果一覧カード ── */
+  #summaryCard { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:12px; }
+  #summaryCard h2 { font-size: 1rem; margin: 0 0 6px; color: var(--accent); }
+  #summaryList { display:grid; gap:2px; font-size:.88rem; }
+  .srow { display:flex; justify-content:space-between; gap:8px; border-bottom:1px dashed var(--line); padding:2px 0; }
+  .srow:last-child { border-bottom:none; }
+  .srow .stitle { flex: 1 1 auto; }
+  .srow .sval { flex: 0 0 auto; font-weight:bold; white-space:nowrap; }
+  .srow .sval.na { color:#888; font-weight:normal; }
+  .srow .sval.perfect { color:var(--ok); }
+  .srow .sval.partial { color:var(--ng); }
+  .srow .swrong { flex: 1 1 100%; font-size:.8rem; color:var(--ng); }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin: 8px 0 6px; }
+  #summaryText { width:100%; font-size:.8rem; font-family:ui-monospace, Consolas, monospace; border:1px solid var(--line); border-radius:8px; padding:6px 8px; background:#fafbfc; color:#333; }
+  .hint { font-size:.78rem; color:#666; margin: 4px 0 0; }
+
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+  .qhead { font-size:1.02rem; margin-bottom:8px; }
+  .num { display:inline-block; background:var(--accent); color:#fff; border-radius:6px; padding:0 6px; font-size:.8rem; margin-right:4px; }
+  .opts { display:flex; flex-wrap:wrap; gap:8px; }
+  .opt { border:1px solid var(--line); background:#fff; padding:10px 14px; border-radius:8px; cursor:pointer; font-size:1rem; min-height:44px; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt:disabled { cursor:default; opacity:.9; }
+  .opt.correct { background:#e6f4ea; border-color:var(--ok); color:var(--ok); font-weight:bold; }
+  .opt.wrong { background:#fdecea; border-color:var(--ng); color:var(--ng); }
+  .ex { display:none; margin-top:8px; font-size:.88rem; background:#f2f6fb; border-left:3px solid var(--accent); padding:6px 10px; border-radius:4px; }
+  .ok { color:var(--ok); font-weight:bold; }
+  .ng { color:var(--ng); font-weight:bold; }
+  .pinrow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .pinrow input { font-size:16px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; width: 200px; max-width:100%; }
+  .pinrow input.correct { border-color:var(--ok); background:#e6f4ea; }
+  .pinrow input.wrong { border-color:var(--ng); background:#fdecea; }
+  .btn { border:1px solid var(--accent); background:var(--accent); color:#fff; padding:8px 14px; border-radius:8px; cursor:pointer; font-size:.9rem; min-height:40px; }
+  .btn.ghost { background:#fff; color:var(--accent); }
+  .btn:disabled { opacity:.5; }
+  .audio { font-size:.85rem; }
+  .word { font-size:1.3rem; font-weight:bold; }
+  .tools { display:flex; gap:8px; margin: 0 0 10px; align-items:center; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>C1251 月例テスト対策クイズ</h1>
+  <p class="sub">12/17（木）18:30〜 月例テスト範囲：第七課・第八課（STEP16–19）／復習：第五課・第六課（STEP12–15）</p>
+  <div id="tabs"></div>
+
+  <section id="summaryCard">
+    <h2>結果一覧（この端末に自動保存）</h2>
+    <div id="summaryList"></div>
+    <div class="actions">
+      <button class="btn" id="copyBtn">📋 結果をコピー</button>
+      <button class="btn ghost" id="shareBtn" style="display:none">共有</button>
+      <button class="btn ghost" id="resetBtn">このタブをリセット</button>
+      <button class="btn ghost" id="clearAllBtn">全リセット</button>
+    </div>
+    <textarea id="summaryText" rows="8" readonly aria-label="結果テキスト"></textarea>
+    <p class="hint" id="msg">「結果をコピー」→ チャットに貼り付けて送ってください。選択式＝選ぶと即判定／ピンイン＝声調なしでも正解扱い。</p>
+  </section>
+
+  <div id="score"></div>
+  <div id="app"></div>
+</div>
+
+<script>
+const AUDIO_BASE = "audio/";   /* サイト版では "audio/" に置換される */
+const STORAGE_KEY = "c1251_quiz_state_v1";
+
+const SECTIONS = [
+  {
+    id: "l7g", title: "L7 文法",
+    items: [
+      {t:"choice", q:"这家宾馆离市中心（　）远。", opts:["有点儿","一点儿","一下儿"], a:0,
+       ex:"形容詞の前は「有点儿」（マイナス評価の形容詞に限る）。「一点儿」は形容詞の後ろに置く（便宜一点儿＝少し安くして）。"},
+      {t:"choice", q:"这件衣服太贵了，便宜（　）。", opts:["有点儿","一点儿","一点儿也不"], a:1,
+       ex:"形容詞＋一点儿＝「少し～だ／少し～くして」。教材例文：这件衣服太贵了，便宜一点儿。"},
+      {t:"choice", q:"我身体（　）不舒服。", opts:["有点儿","一点儿","一下儿"], a:0,
+       ex:"「有点儿＋形容詞」＝ちょっと～だ。教材例文：我身体有点儿不舒服。"},
+      {t:"choice", q:"我一点儿（　）不累。", opts:["也","都","还"], a:0,
+       ex:"「一点儿…也(不/没有)」＝少しも～ない。教材例文：我一点儿也不累。"},
+      {t:"choice", q:"这里的西瓜（　）好吃（　）便宜。", opts:["又…又…","越…越…","一边…一边…"], a:0,
+       ex:"又A又B＝～でもあり～でもある。教材例文：这里的西瓜又好吃又便宜。"},
+      {t:"choice", q:"他开车开得（　）快（　）稳。", opts:["又…又…","越…越…","一…就…"], a:0,
+       ex:"教材例文：他开车开得又快又稳。"},
+      {t:"choice", q:"今天下雪，他没（　）。", opts:["出去","出来","进去"], a:0,
+       ex:"外へ出る＝出去。否定は「没＋動詞＋方向補語」：他没出去。"},
+      {t:"choice", q:"朋友寄明信片来了。＝ 朋友寄（　）了。", opts:["来","去","出来"], a:0,
+       ex:"目的語が人・物なら「動詞＋来/去＋目的語」の語順もOK：朋友寄来了明信片。"},
+      {t:"choice", q:"请问，图书馆（　）走？", opts:["怎么","怎么样","什么"], a:0,
+       ex:"「怎么＋動詞」＝どのようにして／どうして。例：图书馆怎么走？"},
+      {t:"choice", q:"这儿的风景（　）？", opts:["怎么","怎么样","什么"], a:1,
+       ex:"「怎么样」＝どうですか（性質・状態・意見を尋ねる）。例：这儿的风景怎么样？"},
+      {t:"choice", q:"我看了一篇（　）中国经济的文章。", opts:["关于","对于","有关"], a:0,
+       ex:"「关于＋名詞」＝～について。关于…的＋名詞 で連体修飾語になる。"},
+      {t:"choice", q:"妈妈不（　）我学钢琴。", opts:["让","把","被"], a:0,
+       ex:"使役構文：A＋让／叫／使＋B＋動詞。否定「不＋让…」＝～させてくれない。"},
+      {t:"choice", q:"这个好消息（　）我很高兴。", opts:["使","把","被"], a:0,
+       ex:"「使」は A が人ではなく原因・事柄のときに使う：这个好消息使我很高兴。"},
+      {t:"choice", q:"我们（　）吧。（休む）", opts:["休息休息","休息一休息","休休息"], a:0,
+       ex:"2音節動詞の重ね型は ABAB：休息休息。"},
+      {t:"choice", q:"你们在这儿（　），我马上回来。", opts:["等等","等一等等","等一等一等"], a:0,
+       ex:"1音節動詞の重ね型：AA（等等）／A一A（等一等）／A了A（等了等）。"},
+      {t:"choice", q:"妈妈（　）让我学钢琴。（＝過去、習わせなかった）", opts:["没","不","不要"], a:0,
+       ex:"「不＋让…」＝（ふだん）～させてくれない。「没(有)＋让…」＝（過去に）～させなかった。"},
+      {t:"choice", q:"「一点儿办法也没有」の意味は？", opts:["少しも方法がない（どうしようもない）","少し方法がある","方法がたくさんある"], a:0,
+       ex:"「一点儿…也没有」＝少しも～ない。"},
+      {t:"choice", q:"「让我想想」の意味は？", opts:["ちょっと考えさせて下さい","私を思い出して下さい","私に貸して下さい"], a:0,
+       ex:"重ね型「想想」＝ちょっと～する。让我想想＝ちょっと考えさせて下さい。"},
+      {t:"choice", q:"「他没出去」の「出去」は何補語？", opts:["単純方向補語","結果補語","程度補語"], a:0,
+       ex:"来／去、上／下／出…は方向補語。出去＝動詞「出」＋「去」。"}
+    ]
+  },
+  {
+    id: "l7w", title: "L7 単語",
+    items: [
+      {t:"pin", w:"长城", py:"Chángchéng", mean:"万里の長城", audio:"L7/tango/0101.mp3"},
+      {t:"pin", w:"著名", py:"zhùmíng", mean:"有名な", audio:"L7/tango/0102.mp3"},
+      {t:"pin", w:"雄伟", py:"xióngwěi", mean:"雄大な", audio:"L7/tango/0103.mp3"},
+      {t:"pin", w:"壮丽", py:"zhuànglì", mean:"壮麗な", audio:"L7/tango/0104.mp3"},
+      {t:"pin", w:"索道", py:"suǒdào", mean:"ロープウェー", audio:"L7/tango/0105.mp3"},
+      {t:"pin", w:"奇迹", py:"qíjì", mean:"奇跡", audio:"L7/tango/0106.mp3"},
+      {t:"pin", w:"的确", py:"díquè", mean:"確かに", audio:"L7/tango/0107.mp3"},
+      {t:"pin", w:"修建", py:"xiūjiàn", mean:"建造する", audio:"L7/tango/0108.mp3"},
+      {t:"pin", w:"休息", py:"xiūxi", mean:"休む", audio:"L7/tango/0109.mp3"},
+      {t:"pin", w:"遗憾", py:"yíhàn", mean:"遺憾・心残り", audio:"L7/tango/0110.mp3"}
+    ]
+  },
+  {
+    id: "l8g", title: "L8 文法",
+    items: [
+      {t:"choice", q:"他（　）着眼镜呢。", opts:["戴","穿","带"], a:0,
+       ex:"「着」＝着た状態の持続。眼鏡は「戴」：他戴着眼镜呢。"},
+      {t:"choice", q:"小吃店开着吗？——（　）。", opts:["开着","开了着","开开着"], a:0,
+       ex:"「動詞＋着」で状態の持続。答えは「开着」。否定は「没有(开着)」。"},
+      {t:"choice", q:"她（　）着红色的衣服。", opts:["穿","戴","带"], a:0,
+       ex:"服は「穿」：她穿着红色的衣服（着た状態が続いている）。"},
+      {t:"choice", q:"他经常躺着（　）书。", opts:["看","听","学"], a:0,
+       ex:"「A着B」＝～しながら～する：他经常躺着看书。"},
+      {t:"choice", q:"下课了，小学生们都跑（　）了。", opts:["出来","出去","进来"], a:0,
+       ex:"跑出来＝走って出てくる（複合方向補語）。"},
+      {t:"choice", q:"一只蝴蝶飞（　）房间里来了。", opts:["进","进来","去"], a:0,
+       ex:"場所の目的語は「来／去」の前に置く：飞＋进＋房间里＋来。"},
+      {t:"choice", q:"我想（　）一个好办法来。", opts:["出","出来","起"], a:0,
+       ex:"想出…来／想出来…＝思いつく。"},
+      {t:"choice", q:"请（　）我一杯咖啡。", opts:["给","把","被"], a:0,
+       ex:"動詞の「给」：给＋A＋B（AにBをあげる）。"},
+      {t:"choice", q:"我把这件礼物送（　）了小李。", opts:["给","到","在"], a:0,
+       ex:"結果補語の「给」：動詞＋给＋A（送给了小李）。"},
+      {t:"choice", q:"（　）睡得太晚。", opts:["不要","不","没"], a:0,
+       ex:"禁止は「不要／别＋動詞」：不要睡得太晚。"},
+      {t:"choice", q:"我的护照（　）小偷偷了。", opts:["被","把","给"], a:0,
+       ex:"受け身：A＋被／让／叫＋B＋動詞。"},
+      {t:"choice", q:"我的建议没（　）采纳。", opts:["被","把","让"], a:0,
+       ex:"受け身の否定は「没被」：我的建议没被采纳。"},
+      {t:"choice", q:"这么难的汉字（　）老师都不认识。", opts:["连","和","跟"], a:0,
+       ex:"「连…也(都)…」＝…でさえも。"},
+      {t:"choice", q:"汉语的语法（　）学（　）难。", opts:["越…越…","越来越…","又…又…"], a:0,
+       ex:"「越A越B」＝～すればするほど～。"},
+      {t:"choice", q:"世界人口（　）多。", opts:["越来越","越…越","又…又"], a:0,
+       ex:"「越来越＋形容詞」＝ますます～。"},
+      {t:"choice", q:"複合方向補語にない形は？", opts:["起去","起来","回去"], a:0,
+       ex:"「起」は「起来」だけ。起去はない。"},
+      {t:"choice", q:"受け身構文で動作主（B）を省略できるのは？", opts:["被","让","叫"], a:0,
+       ex:"「被」だけがBを省略できる：我的护照被偷了。"},
+      {t:"choice", q:"「她正在穿衣服呢」と「她穿着红色的衣服」の違いは？", opts:["前者は動作が進行中、後者は着た状態の持続","前者は状態、後者は動作","同じ意味"], a:0,
+       ex:"正在…呢＝動作の進行中、着＝状態の持続。"}
+    ]
+  },
+  {
+    id: "l8w", title: "L8 単語",
+    items: [
+      {t:"pin", w:"哭", py:"kū", mean:"泣く", audio:"L8/tango/0101.mp3"},
+      {t:"pin", w:"古关城", py:"gǔguānchéng", mean:"古い関所の城", audio:"L8/tango/0102.mp3"},
+      {t:"pin", w:"价值", py:"jiàzhí", mean:"価値", audio:"L8/tango/0103.mp3"},
+      {t:"pin", w:"传说", py:"chuánshuō", mean:"伝説", audio:"L8/tango/0104.mp3"},
+      {t:"pin", w:"谦虚", py:"qiānxū", mean:"謙虚な", audio:"L8/tango/0105.mp3"},
+      {t:"pin", w:"简单", py:"jiǎndān", mean:"簡単な", audio:"L8/tango/0106.mp3"},
+      {t:"pin", w:"丈夫", py:"zhàngfu", mean:"夫", audio:"L8/tango/0107.mp3"},
+      {t:"pin", w:"伤心", py:"shāngxīn", mean:"悲しい・悲しむ", audio:"L8/tango/0108.mp3"},
+      {t:"pin", w:"故事", py:"gùshi", mean:"物語", audio:"L8/tango/0109.mp3"},
+      {t:"pin", w:"凄惨", py:"qīcǎn", mean:"凄惨な・痛ましい", audio:"L8/tango/0110.mp3"}
+    ]
+  },
+  {
+    id: "rev", title: "復習 L5・L6",
+    items: [
+      {t:"choice", q:"你去（　）长城吗？", opts:["过","了","着"], a:0,
+       ex:"「動詞＋过」＝～したことがある。你去过长城吗？"},
+      {t:"choice", q:"我吃（　）一碗米饭。", opts:["了","过","着"], a:0,
+       ex:"「動詞＋了」＝完了。我吃了一碗米饭。"},
+      {t:"choice", q:"你听（　）懂吗？", opts:["得","不","的"], a:0,
+       ex:"可能補語：動詞＋得／不＋補語。听得懂／听不懂。"},
+      {t:"choice", q:"饭太多了，我吃（　）了。", opts:["不了","得了","不"], a:0,
+       ex:"可能補語の否定：吃不了＝食べきれない。"},
+      {t:"choice", q:"她说（　）太快了。", opts:["得","的","地"], a:0,
+       ex:"程度補語：動詞＋得＋形容詞。她说得太快了。"},
+      {t:"choice", q:"老师（　）汉字写到黑板上。", opts:["把","被","给"], a:0,
+       ex:"把構文：主語＋把＋目的語＋動詞＋補語。"},
+      {t:"choice", q:"这种苹果很好看，（　）不好吃。", opts:["却","也","都"], a:0,
+       ex:"副詞「却」＝なのに・ところが。"},
+      {t:"choice", q:"你（　）什么时候来中国的？", opts:["是","在","了"], a:0,
+       ex:"「是…的」構文：是＋時点・場所・方法＋動詞＋的。"},
+      {t:"choice", q:"「泳げるようになった（練習の結果）」に使う助動詞は？", opts:["会","可以","能"], a:0,
+       ex:"会＝学習・練習で会得した能力。能＝能力・条件、可以＝許可。"},
+      {t:"choice", q:"你每天睡几（　）小时？", opts:["个","只","条"], a:0,
+       ex:"量詞：一个小时。你每天睡几个小时？"},
+      {t:"choice", q:"「下个月十八号星期天。」は何文型？", opts:["名詞述語文","動詞述語文","形容詞述語文"], a:0,
+       ex:"名詞がそのまま述語になる名詞述語文。否定は「不是」：他不是上海人。"},
+      {t:"choice", q:"要是买不到火车票，我们（　）坐汽车去。", opts:["就","都","也"], a:0,
+       ex:"要是／如果…（就）…：もし～なら（～する）。"},
+      {t:"choice", q:"「请你等一下」の「一下」の意味は？", opts:["ちょっと～する","一度だけ","全部"], a:0,
+       ex:"動詞＋一下＝ちょっと～する（語気をやわらげる）。"},
+      {t:"choice", q:"「我学了两年汉语了」の意味は？", opts:["中国語を勉強して2年になる（今も継続中）","中国語を2年勉強した（今はやっていない）","中国語を2年勉強したことがある"], a:0,
+       ex:"文末の「了」があると発話時点で継続しているニュアンス。"},
+      {t:"choice", q:"「～したことがある」の経験を表すのは？", opts:["过","了","着"], a:0,
+       ex:"経験は「動詞＋过」。否定は「没(有)＋動詞＋过」：他没去过北京。"},
+      {t:"choice", q:"「可能性・条件があって～できる」を表すのは？", opts:["能","会","可以"], a:0,
+       ex:"能＝能力・条件、可以＝許可、会＝学習で会得。"},
+      {t:"choice", q:"「我吃饱了」の「饱」は何補語？", opts:["結果補語","方向補語","程度補語"], a:0,
+       ex:"結果補語：吃饱（お腹いっぱいになる）、写完、看见、听懂 など。"},
+      {t:"choice", q:"「你是什么时候来中国的？」——「我是二〇〇二年（　）。」", opts:["来的","来了","来过"], a:0,
+       ex:"是…的構文：我是二〇〇二年来的。"}
+    ]
+  }
+];
+
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ü/g, "v").toLowerCase().replace(/[\s'’·・\-]/g, "");
+
+let state = {};   /* "secId:idx" -> {ok, ans} */
+try { state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; } catch (e) { state = {}; }
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+let current = SECTIONS[0].id;
+
+const tabsEl = document.getElementById("tabs");
+const appEl = document.getElementById("app");
+const scoreEl = document.getElementById("score");
+const summaryListEl = document.getElementById("summaryList");
+const summaryTextEl = document.getElementById("summaryText");
+const msgEl = document.getElementById("msg");
+const copyBtn = document.getElementById("copyBtn");
+const shareBtn = document.getElementById("shareBtn");
+const resetBtn = document.getElementById("resetBtn");
+const clearAllBtn = document.getElementById("clearAllBtn");
+
+if (navigator.share) shareBtn.style.display = "";
+
+function renderTabs() {
+  tabsEl.innerHTML = "";
+  SECTIONS.forEach(sec => {
+    const b = document.createElement("button");
+    b.className = "tab" + (sec.id === current ? " active" : "");
+    b.textContent = sec.title + "（" + sec.items.length + "問）";
+    b.onclick = () => { current = sec.id; renderTabs(); render(); };
+    tabsEl.appendChild(b);
+  });
+}
+
+function stats(sec) {
+  let done = 0, ok = 0; const wrongs = [];
+  sec.items.forEach((it, i) => {
+    const st = state[sec.id + ":" + i];
+    if (!st) return;
+    done++;
+    if (st.ok) ok++;
+    else {
+      let detail = "";
+      if (it.t === "choice") detail = it.opts[st.ans] || "";
+      else detail = String(st.ans || "").trim();
+      wrongs.push({ q: "Q" + (i + 1), detail: detail });
+    }
+  });
+  return { done, ok, wrongs, total: sec.items.length };
+}
+
+function buildSummaryText() {
+  const totalDone = SECTIONS.reduce((a, s) => a + stats(s).done, 0);
+  const totalOk = SECTIONS.reduce((a, s) => a + stats(s).ok, 0);
+  const d = new Date();
+  const stamp = d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  const lines = [];
+  lines.push("【C1251 月例テスト前クイズ結果】" + stamp);
+  lines.push("合計: " + totalOk + "/" + totalDone + " 問正解（判定済み " + totalDone + " 問）");
+  SECTIONS.forEach(sec => {
+    const st = stats(sec);
+    if (st.done === 0) { lines.push(sec.title + ": 未実施（0/" + st.total + "）"); return; }
+    const pct = Math.round(st.ok * 100 / st.done);
+    const wrongStr = st.wrongs.length ? " ✗" + st.wrongs.map(w => w.q + (w.detail ? "(" + w.detail + ")" : "")).join(", ") : "";
+    if (st.done === st.total) {
+      lines.push(sec.title + ": " + st.ok + "/" + st.total + " 正解（" + pct + "%）" + (st.wrongs.length ? wrongStr : " 全問正解"));
+    } else {
+      lines.push(sec.title + ": " + st.ok + "/" + st.total + " 正解（判定済み" + st.done + "問" + wrongStr + "）");
+    }
+  });
+  return lines.join("\n");
+}
+
+function updateSummary() {
+  summaryListEl.innerHTML = "";
+  SECTIONS.forEach(sec => {
+    const st = stats(sec);
+    const row = document.createElement("div");
+    row.className = "srow";
+    const t = document.createElement("span");
+    t.className = "stitle";
+    t.textContent = sec.title;
+    const v = document.createElement("span");
+    if (st.done === 0) {
+      v.className = "sval na";
+      v.textContent = "未実施（0/" + st.total + "）";
+    } else {
+      const allDone = st.done === st.total;
+      v.className = "sval " + (allDone && st.ok === st.total ? "perfect" : "partial");
+      if (allDone) {
+        v.textContent = st.ok + "/" + st.total + " 正解" + (st.wrongs.length ? "（✗" + st.wrongs.map(w => w.q).join(",") + "）" : " 全問正解");
+      } else {
+        v.textContent = st.ok + "/" + st.total + " 正解（判定済み" + st.done + "問" + (st.wrongs.length ? "・✗" + st.wrongs.map(w => w.q).join(",") : "") + "）";
+      }
+    }
+    row.appendChild(t); row.appendChild(v);
+    if (st.wrongs.length) {
+      const w = document.createElement("span");
+      w.className = "swrong";
+      w.textContent = "　✗ " + st.wrongs.map(x => x.q + (x.detail ? "「" + x.detail + "」" : "")).join(" / ");
+      row.appendChild(w);
+    }
+    summaryListEl.appendChild(row);
+  });
+  summaryTextEl.value = buildSummaryText();
+}
+
+function updateScore() {
+  const sec = SECTIONS.find(s => s.id === current);
+  let done = 0, ok = 0;
+  sec.items.forEach((_, i) => {
+    const st = state[sec.id + ":" + i];
+    if (st) { done++; if (st.ok) ok++; }
+  });
+  scoreEl.innerHTML = "このタブ：<b>" + done + "</b> / " + sec.items.length + " 問 判定済み、正解 <b>" + ok + "</b> 問" + (done ? "（正答率 " + Math.round(ok * 100 / done) + "%）" : "");
+  updateSummary();
+}
+
+function showEx(ex, ok, it) {
+  ex.innerHTML = (ok ? '<span class="ok">○ 正解！</span>' : '<span class="ng">× 惜しい！ 正解は「' + it.opts[it.a] + '」</span>') + '　' + it.ex;
+  ex.style.display = "block";
+}
+
+function render() {
+  const sec = SECTIONS.find(s => s.id === current);
+  appEl.innerHTML = "";
+  sec.items.forEach((it, i) => {
+    const key = sec.id + ":" + i;
+    const card = document.createElement("div");
+    card.className = "card";
+    const st = state[key];
+
+    if (it.t === "choice") {
+      const head = document.createElement("div");
+      head.className = "qhead";
+      head.innerHTML = '<span class="num">Q' + (i + 1) + '</span> ' + it.q;
+      card.appendChild(head);
+
+      const opts = document.createElement("div");
+      opts.className = "opts";
+      const btns = [];
+      it.opts.forEach((o, j) => {
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.textContent = o;
+        b.onclick = () => {
+          if (state[key]) return;
+          const ok = j === it.a;
+          state[key] = {ok: ok, ans: j};
+          save();
+          btns.forEach((bb, k) => {
+            bb.disabled = true;
+            if (k === it.a) bb.classList.add("correct");
+            if (k === j && !ok) bb.classList.add("wrong");
+          });
+          showEx(ex, ok, it);
+          updateScore();
+        };
+        btns.push(b);
+        opts.appendChild(b);
+      });
+      card.appendChild(opts);
+
+      const ex = document.createElement("div");
+      ex.className = "ex";
+      card.appendChild(ex);
+
+      if (st) {
+        btns.forEach((bb, k) => {
+          bb.disabled = true;
+          if (k === it.a) bb.classList.add("correct");
+          if (k === st.ans && !st.ok) bb.classList.add("wrong");
+        });
+        showEx(ex, st.ok, it);
+      }
+    } else if (it.t === "pin") {
+      const head = document.createElement("div");
+      head.className = "qhead";
+      head.innerHTML = '<span class="num">Q' + (i + 1) + '</span> 次の単語のピンインを書こう：<span class="word">' + it.w + '</span>（' + it.mean + '）';
+      card.appendChild(head);
+
+      const row = document.createElement("div");
+      row.className = "pinrow";
+      if (it.audio) {
+        const au = document.createElement("span");
+        au.className = "audio";
+        au.innerHTML = '<audio controls preload="none" src="' + AUDIO_BASE + it.audio + '" style="height:32px"></audio>';
+        row.appendChild(au);
+      }
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.placeholder = "pin yin（声調なしOK）";
+      inp.autocomplete = "off";
+      inp.autocapitalize = "none";
+      inp.spellcheck = false;
+      inp.inputMode = "text";
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = "判定";
+      row.appendChild(inp);
+      row.appendChild(btn);
+      card.appendChild(row);
+
+      const ex = document.createElement("div");
+      ex.className = "ex";
+      card.appendChild(ex);
+
+      const grade = () => {
+        if (state[key]) return;
+        if (!inp.value.trim()) { inp.focus(); return; }
+        const ok = norm(inp.value) === norm(it.py);
+        state[key] = {ok: ok, ans: inp.value.trim()};
+        save();
+        inp.disabled = true;
+        inp.classList.add(ok ? "correct" : "wrong");
+        btn.disabled = true;
+        ex.innerHTML = (ok ? '<span class="ok">○ 正解！</span>' : '<span class="ng">× 正解は</span>') + ' <b>' + it.py + '</b>（' + it.mean + '）';
+        ex.style.display = "block";
+        updateScore();
+      };
+      btn.onclick = grade;
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") grade(); });
+
+      if (st) {
+        inp.disabled = true;
+        inp.value = st.ans;
+        inp.classList.add(st.ok ? "correct" : "wrong");
+        btn.disabled = true;
+        ex.innerHTML = (st.ok ? '<span class="ok">○ 正解！</span>' : '<span class="ng">× 正解は</span>') + ' <b>' + it.py + '</b>（' + it.mean + '）';
+        ex.style.display = "block";
+      }
+    }
+    appEl.appendChild(card);
+  });
+  updateScore();
+}
+
+copyBtn.onclick = async () => {
+  const text = summaryTextEl.value;
+  let ok = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; }
+  } catch (e) { ok = false; }
+  if (!ok) {
+    summaryTextEl.focus(); summaryTextEl.select();
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  }
+  msgEl.textContent = ok ? "コピーしました → チャットに貼り付けて送ってください。" : "自動コピーできませんでした。下のテキストを長押しで選択してコピーしてください。";
+};
+
+shareBtn.onclick = async () => {
+  try { await navigator.share({ title: "C1251 クイズ結果", text: summaryTextEl.value }); } catch (e) {}
+};
+
+resetBtn.onclick = () => {
+  const sec = SECTIONS.find(s => s.id === current);
+  sec.items.forEach((_, i) => delete state[sec.id + ":" + i]);
+  save(); render();
+};
+
+clearAllBtn.onclick = () => {
+  if (!confirm("全タブの回答を消去しますか？")) return;
+  state = {}; save(); render();
+};
+
+renderTabs();
+render();
+</script>
+</body>
+</html>
